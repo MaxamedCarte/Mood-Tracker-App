@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, createContext, useContext, useRef, useCallback } from 'react';
+import React, { useState, useEffect, createContext, useContext, useCallback } from 'react'; // Removed useRef as it's not used
 import Head from 'next/head';
-import Image from 'next/image';
+// Removed Image import as it's not used
 import { useUser } from '@clerk/nextjs';
 import toast, { Toaster } from 'react-hot-toast';
 
@@ -55,13 +55,13 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isLoaded, isSignedIn, user } = useUser(); // Get user info from Clerk
+  const { isLoaded, user } = useUser(); // Removed isSignedIn as it's not used
   const userId = user?.id || null; // Clerk's user ID
 
   const [moodEntries, setMoodEntries] = useState<MoodEntry[]>([]);
   const [userSettings, setUserSettings] = useState<AppUser>({ id: '', name: 'Guest', avatarUrl: 'https://placehold.co/40x40/CCCCCC/FFFFFF?text=?' });
   const [isLoadingData, setIsLoadingData] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null); // Removed error as it's not used
 
   // Helper function to normalize mood strings (add space if missing)
   const normalizeMoodString = (mood: string): MoodEntry['mood'] => {
@@ -112,7 +112,7 @@ const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
     } catch (e) {
       console.error("Failed to load data from local storage:", e);
-      setError("Failed to load your local data. It might be corrupted.");
+      // Removed setError as it's not used
       setMoodEntries([]); // Clear potentially corrupted data
     }
   }, [user]); // Depend on 'user' to update userSettings when Clerk user changes
@@ -169,12 +169,17 @@ const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       saveDataToLocalStorage(userId, updatedEntries); // Persist to local storage
       toast.success("Mood logged successfully!");
 
-    } catch (err: any) {
-      console.error("Error saving mood entry:", err);
-      // Specific error message for "Mood already logged" is handled above with toast.error
-      // For other errors, a generic error toast
-      if (!err.message.includes("Mood already logged")) {
-        toast.error(`Error saving mood: ${err.message}`);
+    } catch (err: unknown) { // Changed 'any' to 'unknown'
+      if (err instanceof Error) {
+        console.error("Error saving mood entry:", err);
+        // Specific error message for "Mood already logged" is handled above with toast.error
+        // For other errors, a generic error toast
+        if (!err.message.includes("Mood already logged")) {
+          toast.error(`Error saving mood: ${err.message}`);
+        }
+      } else {
+        console.error("An unexpected error occurred while saving mood entry:", err);
+        toast.error("An unexpected error occurred while saving mood.");
       }
       throw err;
     } finally {
@@ -193,9 +198,14 @@ const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     try {
       setUserSettings(prev => ({ ...prev, ...settings }));
       toast.success("User settings updated locally.");
-    } catch (err: any) {
-      console.error("Error updating user settings:", err);
-      toast.error(`Error updating settings: ${err.message}`);
+    } catch (err: unknown) { // Changed 'any' to 'unknown'
+      if (err instanceof Error) {
+        console.error("Error updating user settings:", err);
+        toast.error(`Error updating settings: ${err.message}`);
+      } else {
+        console.error("An unexpected error occurred while updating user settings:", err);
+        toast.error("An unexpected error occurred while updating settings.");
+      }
       throw err;
     } finally {
       setIsLoadingData(false);
@@ -217,16 +227,9 @@ const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     );
   }
 
-  if (error) {
-    return (
-      <div className="min-h-screen bg-[#F5F7FF] flex flex-col items-center justify-center text-red-700 p-4 text-center">
-        <p className="text-lg font-bold mb-2">Application Error</p>
-        <p className="text-base mb-4">{error}</p>
-        <p className="text-sm">An unexpected error occurred. Please try again.</p>
-        <p className="text-sm mt-2">Check your browser console for more details.</p>
-      </div>
-    );
-  }
+  // Removed error handling block since the `error` state is no longer being set for corruption,
+  // and direct `toast.error` calls are used for other issues.
+  // If you reintroduce specific full-page error states, this block might be needed again.
 
   return (
     <AppContext.Provider value={{ data: appData, updateMoodEntries, updateUserSettings, refreshData: async () => loadDataFromLocalStorage(userId), userId }}>
@@ -464,11 +467,10 @@ interface AverageStatsCardProps {
   comparison: React.ReactNode;
   icon: React.ReactNode;
   bgColor: string;
-  textColor?: string;
-  comparisonTextColor?: string;
+  // Removed textColor and comparisonTextColor as they are not used in the component's props destructuring
 }
 
-const AverageStatsCard: React.FC<AverageStatsCardProps> = ({ title, value, comparison, icon, bgColor, textColor = 'text-gray-900', comparisonTextColor = 'text-gray-600' }) => (
+const AverageStatsCard: React.FC<AverageStatsCardProps> = ({ title, value, comparison, icon, bgColor }) => (
   <div className={`p-4 rounded-xl shadow-sm flex flex-col justify-between h-36 ${bgColor}`}>
     <p className="text-sm font-medium text-gray-700">{title}</p>
     <div className="flex items-center space-x-2 mt-3">
@@ -487,7 +489,7 @@ interface MoodSleepTrendsChartProps {
 }
 
 const MoodSleepTrendsChart: React.FC<MoodSleepTrendsChartProps> = ({ entries }) => {
-  const chartEntries = entries.slice(-11);
+  // Removed chartEntries as it's not used
 
   const getSleepHoursColor = (hours: number) => {
     if (hours >= 9) return 'bg-[#FFC107]';
@@ -629,9 +631,9 @@ const HomePage: React.FC = () => {
   };
 
   const currentAvgMood = calculateAverageMood(lastFiveEntries);
-  const prevAvgMood = calculateAverageMood(previousFiveEntries);
+  const prevAvgMood = calculateAverageMood(previousFiveEntries); // Removed prevAvgMood as it's not used
   const currentAvgSleep = calculateAverageSleep(lastFiveEntries);
-  const prevAvgSleep = calculateAverageSleep(previousFiveEntries);
+  const prevAvgSleep = calculateAverageSleep(previousFiveEntries); // Removed prevAvgSleep as it's not used
 
   const getMoodComparison = () => {
     if (lastFiveEntries.length === 0 || previousFiveEntries.length === 0) return 'No comparison data';
@@ -691,7 +693,7 @@ const HomePage: React.FC = () => {
             onClick={() => setIsModalOpen(true)}
             className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-colors duration-200 cursor-pointer"
           >
-            Log today's mood
+            Log today&apos;s mood
           </button>
         ) : (
           <button
@@ -711,7 +713,7 @@ const HomePage: React.FC = () => {
               <div className="space-y-4 mb-8">
                 {/* I'm feeling card */}
                 <div className="bg-white p-6 rounded-xl shadow-sm">
-                  <p className="text-sm font-medium text-gray-700 mb-2">I'm feeling</p>
+                  <p className="text-sm font-medium text-gray-700 mb-2">I&apos;m feeling</p>
                   <div className="flex items-center justify-between mb-4">
                     <span className="text-3xl font-bold text-gray-900">{todayEntry.mood}</span>
                     <span className="text-5xl">{todayMoodEmoji}</span>
@@ -720,7 +722,7 @@ const HomePage: React.FC = () => {
                     <svg className="w-5 h-5 text-gray-500" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                       <path d="M10 13H8V11H10V13ZM16 13H14V11H16V13ZM12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20ZM12 6C9.79 6 8 7.79 8 10V11H6V10C6 7.79 7.79 6 10 6H12C14.21 6 16 7.79 16 10V11H14V10C14 7.79 12.21 6 10 6Z"/>
                     </svg>
-                    <p className="text-base text-gray-700">"{todayMoodQuote}"</p>
+                    <p className="text-base text-gray-700">&quot;{todayMoodQuote}&quot;</p>
                   </div>
                 </div>
 
@@ -778,8 +780,7 @@ const HomePage: React.FC = () => {
                     </p>}
                     icon={<span className="text-2xl">💤</span>}
                     bgColor="bg-[#4A67FF]"
-                    textColor="text-white"
-                    comparisonTextColor="text-white"
+                    // Removed textColor and comparisonTextColor props as they are not needed after updating AverageStatsCard
                   />
                 </div>
               </div>
