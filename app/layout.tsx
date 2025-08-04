@@ -40,7 +40,7 @@ export default function RootLayout({
               <SignedOut>
                 {/* Custom styling for SignInButton and SignUpButton to match app's blue theme */}
                 <SignInButton mode="modal">
-                  <button className="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-colors duration-200 mr-2">
+                  <button className="border border-blue-600 text-white px-4 py-2 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-colors duration-200 mr-2">
                     Sign In
                   </button>
                 </SignInButton>
