@@ -789,17 +789,25 @@ const HomePage: React.FC = () => {
               </div>
             </div>
           </>
-        ) : (
-          <div className="text-center py-10 bg-white p-6 rounded-xl shadow-sm">
-            <p className="text-lg text-gray-600 mb-4">No mood data logged yet.</p>
-            <p className="text-md text-gray-500">Log your first mood to see your insights and trends here!</p>
-          </div>
-        )
       ) : (
-        <div className="text-center py-10">
-          <p className="text-lg text-gray-600">Please sign in to view your mood history and trends.</p>
-          <p className="text-md text-gray-500 mt-2">Use the &quot;Sign In&quot; or &quot;Sign Up&quot; buttons in the header.</p>
+        <div className="text-center py-16 px-6 bg-white rounded-xl shadow-sm">
+          <h3 className="text-xl font-semibold text-gray-800">Start Your Journey</h3>
+          <p className="text-gray-500 mt-2">Log your mood for the first time to build your personal dashboard.</p>
         </div>
+      )
+    ) : (
+      // MODIFICATION: Replaced the plain text with a more professional and visually appealing "empty state" card.
+      <div className="text-center py-16 px-6 bg-white rounded-xl shadow-sm mt-8">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
+              <svg className="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+              </svg>
+          </div>
+          <h3 className="mt-4 text-xl font-semibold text-gray-900">Unlock Your Personal Insights</h3>
+          <p className="mt-2 text-base text-gray-500">
+              Sign in or create an account to track your mood history, discover valuable trends, and begin your wellness journey.
+          </p>
+      </div>
       )}
 
       <MoodLoggingModal
