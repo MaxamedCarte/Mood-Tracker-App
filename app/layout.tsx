@@ -32,7 +32,7 @@ export default function RootLayout({
                 <path d="M12 16C14.2091 16 16 14.2091 16 12C16 9.79086 14.2091 8 12 8C9.79086 8 8 9.79086 8 12C8 14.2091 9.79086 16 12 16Z" fill="#FFFFFF"/>
                 <path d="M12 14C12.5523 14 13 13.5523 13 13C13 12.4477 12.5523 12 12 12C11.4477 12 11 12.4477 11 13C11 13.5523 11.4477 14 12 14Z" fill="#6366F1"/>
               </svg>
-              <span className="text-lg font-semibold text-gray-900 hidden sm:block">Mood Tracker</span>
+              <span className="text-lg font-semibold text-gray-900 ">Mood Tracker</span>
             </div>
 
             {/* Auth Buttons */}
